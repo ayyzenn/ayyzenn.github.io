@@ -16,6 +16,7 @@ locale = 'en-us'
     ShowReadingTime = true
     ShowBreadCrumbs = true
     ShowCodeCopyButtons = true
+    ShowPostNavLinks = true
     taglist = true
     defaultTheme = 'auto'
     lazyLoadImages = true
@@ -54,6 +55,12 @@ locale = 'en-us'
     weight     = 100
 
 [[menu.main]]
+    identifier = "projects"
+    name       = "Projects"
+    url        = "/projects/"
+    weight     = 150
+
+[[menu.main]]
     name       = "Categories"
     identifier = "categories"
     url        = "/categories/"
@@ -66,9 +73,28 @@ locale = 'en-us'
     weight     = 250
 
 [[menu.main]]
+    identifier = "uses"
+    name       = "Uses"
+    url        = "/uses/"
+    weight     = 280
+
+[[menu.main]]
     name   = "Search"
     url    = "/search"
     weight = 300
+
+[related]
+    includeNewer = true
+    threshold    = 50
+    toLower      = true
+
+[[related.indices]]
+    name   = "tags"
+    weight = 100
+
+[[related.indices]]
+    name   = "categories"
+    weight = 40
 
 [outputs]
     home = ["HTML", "RSS", "JSON"]

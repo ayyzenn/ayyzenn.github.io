@@ -32,21 +32,7 @@ The interesting work sits where these meet — detection pipelines in live envir
 
 ## Selected Work
 
-Full write-ups are in the [posts](/posts/). A few projects matter enough to list even when they are not posts yet.
-
-**On the blog**
-- **Multi-Agent RAG** — Router and generator agents with ChromaDB, HyDE, and query decomposition.
-- **Text-to-SQL** — Natural-language questions over a database with Ollama, LangChain, and SQLAlchemy.
-- **Local RAG Knowledge Base** — Offline retrieval with Ollama, ChromaDB, and sentence-transformers.
-- **YouTube Summarizer** — LangGraph and Gemini for fetch, summarize, and Q&A.
-- **Jenkins + Docker CI/CD** — GitHub to image build to running container.
-- **Ansible for Docker & Kubernetes** — Playbooks to prepare Ubuntu servers as Kubernetes nodes.
-- **Scraping + REST API** — FastAPI/Flask with BeautifulSoup, Selenium, PostgreSQL, and MongoDB.
-
-**Also worked on**
-- **Final Year Project — Real-time anomaly detection in a Kubernetes cluster** — Detection over cluster metrics and time series, including statistical sliding-window methods and models such as ARIMA, LSTM, SVM, One-Class SVM, KNN, and XGBoost, with a three-way decision formulation for uncertain cases.
-- **Time-series anomaly detection** — Broader experimentation on benchmarks such as Yahoo S5 / A1 / A4, supervised and unsupervised setups, scaling, and evaluation.
-- **Cloud-native monitoring & load testing** — Sock Shop on Minikube, Prometheus/Grafana-style observability, and Locust load tests.
+The things I have built, from real-time anomaly detection in Kubernetes to RAG and multi-agent systems, are listed on the [Projects](/projects/) page. Full write-ups are in the [posts](/posts/).
 
 ---
 
@@ -96,12 +82,12 @@ Browse by focus: [DevOps](/categories/devops/), [AI-ML](/categories/ai-ml/), or 
 
 | When | What |
 | --- | --- |
-| **2020** | Started this site and began writing in public. |
-| **2021** | Dual-boot Ubuntu. SSH, Git, Azure — first real infrastructure work. |
-| **2022** | Deep DevOps: Docker, Puppet, Chef, services, Gentoo from source. |
-| **2023–2024** | Final Year Project: real-time anomaly detection in a Kubernetes cluster using a three-way decision approach and ML-based detectors. |
-| **2025** | Applied AI in public: local LLMs, RAG, agentic workflows, Text-to-SQL. |
 | **2026** | AI/ML-first focus — deep learning, anomaly detection, CI/CD, Ansible, Kubernetes, multi-agent systems. |
+| **2025** | Applied AI in public: local LLMs, RAG, agentic workflows, Text-to-SQL. |
+| **2023–2024** | Final Year Project: real-time anomaly detection in a Kubernetes cluster using a three-way decision approach and ML-based detectors. |
+| **2022** | Deep DevOps: Docker, Puppet, Chef, services, Gentoo from source. |
+| **2021** | Dual-boot Ubuntu. SSH, Git, Azure — first real infrastructure work. |
+| **2020** | Started this site and began writing in public. |
 
 ---
 

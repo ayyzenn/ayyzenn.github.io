@@ -1,0 +1,13 @@
+{{- /* Related posts: up to 3 posts that share tags or categories with this one. */ -}}
+{{- if eq .Section "posts" }}
+  {{- with first 3 (where (site.RegularPages.Related .) "Section" "posts") }}
+<nav class="related-posts" aria-label="Related posts">
+  <h2>Related posts</h2>
+  <ul>
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <span class="related-date">{{ .Date | time.Format "Jan 2006" }}</span></li>
+    {{- end }}
+  </ul>
+</nav>
+  {{- end }}
+{{- end }}

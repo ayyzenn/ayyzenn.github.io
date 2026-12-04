@@ -9,7 +9,8 @@ categories: ["Others"]
 
 I needed a simple FTP server on Ubuntu for file transfers. **ProFTPD** did the job. This is my setup — on Arch you'd install with `sudo pacman -S proftpd` and edit the same config path.
 
-Plain FTP is **not encrypted**. For anything serious, use SFTP over SSH instead.
+> [!WARNING]
+> Plain FTP is **not encrypted**. For anything serious, use SFTP over SSH instead.
 
 ## Installing ProFTPD
 Getting ProFTPD set up is pretty simple. Just run:

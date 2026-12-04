@@ -1,0 +1,13 @@
+{{- /* Note boxes: write "> [!NOTE]", "> [!TIP]", "> [!WARNING]" etc. in Markdown. Plain quotes render as before. */ -}}
+{{- if eq .Type "alert" }}
+{{- $type := lower .AlertType }}
+{{- $label := .AlertTitle | default (title $type) }}
+<div class="callout callout-{{ $type }}">
+  <p class="callout-title">{{ $label }}</p>
+  {{ .Text }}
+</div>
+{{- else }}
+<blockquote>
+  {{ .Text }}
+</blockquote>
+{{- end }}

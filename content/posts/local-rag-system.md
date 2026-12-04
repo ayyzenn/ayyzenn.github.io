@@ -1,8 +1,9 @@
 ---
 title: "Local RAG with Ollama and ChromaDB: Running AI Offline"
+description: "How I built an offline RAG chatbot over my own text files with Ollama, ChromaDB, and sentence-transformers."
 author: "Saad"
 date: 2025-06-29
-tags: ["rag", "ollama", "chromadb", "ai", "python", "llm", "vector database"]
+tags: ["rag", "llm", "ollama", "chromadb", "vector-db", "python"]
 categories: ["AI-ML"]
 ---
 ## Why I Built This
@@ -30,7 +31,7 @@ My local RAG system consists of four main components:
 
 ### How It Works
 
-```plaintext
+```text
 Documents → Preprocessing → Embeddings → ChromaDB Storage
                                              ↓
 User Query → Query Embedding → Vector Search → Context Retrieval
@@ -46,30 +47,58 @@ Context + Query → Ollama LLM → Generated Response
 
 Before starting, ensure you have:
 
-- Python 3.8+
+- Python 3.9+
 - [Ollama](https://ollama.com) installed with the `llama3.1` model
 - A virtual environment set up
 
 **Install Ollama:**
 
-Arch Linux: `sudo pacman -S ollama` then `sudo systemctl enable --now ollama`
+Arch Linux:
 
-Ubuntu: `curl -fsSL https://ollama.com/install.sh | sh`
+```bash
+sudo pacman -S ollama
+sudo systemctl enable --now ollama
+```
 
-Pull the model: `ollama pull llama3.1`
+Ubuntu (the script also sets up the `ollama` service):
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Pull the model and check that it answers:
+
+```bash
+ollama pull llama3.1
+ollama run llama3.1 "Say hello"
+```
 
 ### Dependencies
 
+Create a project folder, then create and activate a virtual environment:
+
 ```bash
-pip install chromadb>=0.4.0
-pip install sentence-transformers>=2.0.0
-pip install numpy>=1.21.0
-pip install torch>=1.9.0
+mkdir -p rag/docs
+cd rag
+
+python -m venv venv
+source venv/bin/activate
 ```
+
+Install the packages:
+
+```bash
+pip install "chromadb>=0.4.0" "sentence-transformers>=2.0.0" "numpy>=1.21.0" "torch>=1.9.0"
+```
+
+> [!NOTE]
+> Keep the quotes around each package. Without them, the shell treats `>` as a redirect and creates files named `=0.4.0` and so on.
 
 ### Project Structure
 
-```
+Put your `.txt` files in `docs/`. The two Python files are shown in the next sections.
+
+```text
 rag/
 ├── docs/
 │   ├── about_me.txt      # Personal information
@@ -85,7 +114,7 @@ rag/
 
 ## Document Preprocessing
 
-The preprocessing pipeline handles document cleaning and chunking:
+The preprocessing pipeline in `preprocess.py` handles document cleaning and chunking:
 
 ```python
 import os
@@ -121,12 +150,16 @@ def preprocess_documents(doc_folder):
 
 ## Vector Database Setup
 
-Using ChromaDB for efficient similarity search:
+Using ChromaDB for efficient similarity search. This part lives in `rag_local_ollama.py`:
 
 ```python
 import chromadb
 from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
+from preprocess import preprocess_documents
+
+# Load and chunk the .txt files from docs/
+documents = preprocess_documents("docs")
 
 # Initialize ChromaDB (disable telemetry for privacy)
 client = chromadb.Client(Settings(anonymized_telemetry=False))
@@ -149,7 +182,7 @@ for i, doc in enumerate(documents):
 
 ## Query Processing & LLM Integration
 
-The main RAG pipeline handles user queries:
+The main RAG pipeline handles user queries. This goes at the end of the same `rag_local_ollama.py` file:
 
 ```python
 import subprocess
@@ -188,6 +221,16 @@ result = subprocess.run(
 print("\nLLM Response:")
 print(result.stdout.strip())
 ```
+
+### Running It
+
+Make sure Ollama is running, then start the script from the `rag/` folder:
+
+```bash
+python rag_local_ollama.py
+```
+
+The first run downloads the `all-MiniLM-L6-v2` embedding model, so it takes a bit longer. After that, type your question at the `Ask your question:` prompt.
 
 ---
 
@@ -229,7 +272,7 @@ My system includes curated information about:
 ### Example Queries
 
 **Personal Information:**
-```
+```text
 Query: "What is Saad Ahmad's location and background?"
 Response: "Saad Ahmad's location is DIKhan, Khyber Pakhtunkhwa, Pakistan. 
 His background includes being a passionate learner focused on building 
@@ -237,7 +280,7 @@ AI agents and intelligent systems..."
 ```
 
 **Domain Knowledge:**
-```
+```text
 Query: "How is AI being used in healthcare?"
 Response: "AI is revolutionizing healthcare through medical imaging 
 for diagnostics, predictive analytics for disease onset, drug discovery 
@@ -294,7 +337,6 @@ acceleration, and personalized treatment plans..."
 
 ---
 
-
 ## Conclusion
 
 This local RAG system demonstrates that powerful AI applications don't require cloud dependencies or expensive APIs. With open-source tools like Ollama, ChromaDB, and sentence-transformers, you can build sophisticated knowledge systems that respect privacy while delivering excellent performance.
@@ -304,6 +346,6 @@ The combination of retrieval-augmented generation with local processing opens up
 ---
 
 ### **Source Code**
-The complete implementation is available on GitHub, including all preprocessing scripts, the main RAG pipeline, and sample documents for testing.
+The complete implementation is available on [GitHub](https://github.com/ayyzenn/local-rag-ollama), including all preprocessing scripts, the main RAG pipeline, and sample documents for testing.
 
 *Happy building!* 

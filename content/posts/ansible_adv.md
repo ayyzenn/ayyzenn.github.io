@@ -1,8 +1,9 @@
 ---
 title: "Ansible: Docker and Kubernetes Node Setup"
+description: "Using Ansible roles to install Docker from the official repo and prepare an Ubuntu server as a Kubernetes node."
 author: "Saad"
 date: 2026-01-17
-tags: ["ansible", "docker", "kubernetes", "devops", "automation"]
+tags: ["ansible", "docker", "kubernetes", "automation", "ubuntu"]
 categories: ["DevOps"]
 ---
 ## Why This Post Exists
@@ -71,7 +72,14 @@ Think of roles as:
 192.168.1.80 ansible_user=ubuntu ansible_python_interpreter=/usr/bin/python3
 ```
 
-Same server, same rules.
+Same server, same rules. SSH key access from the control node should already work (the setup is in my first Ansible post).
+
+Create the role folders in one go:
+
+```bash
+mkdir -p ansible-k8s-bootstrap/roles/{docker,k8s_node}/{tasks,handlers,vars}
+cd ansible-k8s-bootstrap
+```
 
 ---
 
@@ -105,7 +113,7 @@ docker_packages:
   - docker-buildx-plugin
   - docker-compose-plugin
 
-docker_gpg_key_path: /etc/apt/keyrings/docker.gpg
+docker_gpg_key_path: /etc/apt/keyrings/docker.asc
 ```
 
 Why variables?
@@ -127,11 +135,13 @@ Because future-you will thank you.
   file:
     path: /etc/apt/keyrings
     state: directory
+    mode: "0755"
 
 - name: Add Docker GPG key
   get_url:
     url: https://download.docker.com/linux/ubuntu/gpg
     dest: "{{ docker_gpg_key_path }}"
+    mode: "0644"
 
 - name: Add Docker repository
   apt_repository:
@@ -172,6 +182,9 @@ Because future-you will thank you.
     state: restarted
 ```
 
+> [!NOTE]
+> The key is saved as `.asc` because Docker serves it in text (armored) format. apt only reads armored keys when the file ends in `.asc`. If you save it as `.gpg`, `apt update` fails with a signature error.
+
 Why handlers matter:
 - Docker restarts only if something changes
 - No unnecessary restarts
@@ -202,11 +215,15 @@ We automate all of this.
 `roles/k8s_node/vars/main.yml`:
 
 ```yaml
+k8s_version: "v1.37"
+
 k8s_packages:
   - kubelet
   - kubeadm
   - kubectl
 ```
+
+Kubernetes packages come from the official `pkgs.k8s.io` repository, and each minor version has its own repo. Set `k8s_version` to the version you want (check the latest on [kubernetes.io](https://kubernetes.io/releases/)).
 
 ### Kubernetes Tasks (The Serious Stuff)
 
@@ -222,12 +239,19 @@ k8s_packages:
     regexp: '^([^#].*swap.*)$'
     replace: '# \1'
 
-- name: Load kernel modules
+- name: Load kernel modules on boot
   copy:
     dest: /etc/modules-load.d/k8s.conf
     content: |
       overlay
       br_netfilter
+
+- name: Load kernel modules now
+  command: "modprobe {{ item }}"
+  loop:
+    - overlay
+    - br_netfilter
+  changed_when: false
 
 - name: Apply sysctl settings
   copy:
@@ -245,11 +269,28 @@ k8s_packages:
     sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
   notify: restart containerd
 
+- name: Add Kubernetes apt key
+  get_url:
+    url: "https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/deb/Release.key"
+    dest: /etc/apt/keyrings/kubernetes-apt-keyring.asc
+    mode: "0644"
+
+- name: Add Kubernetes repository
+  apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.asc] https://pkgs.k8s.io/core:/stable:/{{ k8s_version }}/deb/ /"
+    filename: kubernetes
+    state: present
+
 - name: Install Kubernetes tools
   apt:
     name: "{{ k8s_packages }}"
     state: present
     update_cache: yes
+
+- name: Enable kubelet
+  service:
+    name: kubelet
+    enabled: yes
 
 - name: Hold Kubernetes packages
   dpkg_selections:
@@ -269,7 +310,10 @@ k8s_packages:
     state: restarted
 ```
 
-Again: restart only if config changes.
+Again: restart only when the task reports a change.
+
+> [!TIP]
+> The containerd task uses `shell`, so Ansible reports it as `changed` on every run, and containerd restarts every time. That is safe, but if you want a clean `changed=0` on re-runs, swap it for a template of `config.toml`.
 
 ---
 
@@ -286,21 +330,29 @@ Again: restart only if config changes.
     - k8s_node
 ```
 
-Run it:
+Run it from the `ansible-k8s-bootstrap` folder:
 
 ```bash
 ansible-playbook -i inventory.ini playbook.yml --ask-become-pass
 ```
 
+The user is added to the `docker` group during the run, so log out of the server and SSH back in before running `docker` without `sudo`.
+
 ---
 
 ## Verification (Always Trust, But Verify)
 
+SSH into the server and run:
+
 ```bash
 docker --version
-swapoff --show
+sudo docker run --rm hello-world
+swapon --show
 kubeadm version
+systemctl is-active containerd
 ```
+
+`swapon --show` should print nothing. That means swap is off. kubelet will keep restarting until you run `kubeadm init` or `kubeadm join`. That is normal for a fresh node.
 
 Expected feelings:
 - Relief

@@ -1,5 +1,6 @@
 ---
 title: "Creating My First Docker Container"
+description: "How I pulled the Ubuntu image, ran my first container, and managed it from an Arch or Ubuntu host."
 author: "Saad"
 date: 2022-07-27
 tags: ["docker", "containers", "ubuntu", "arch-linux"]
@@ -9,6 +10,9 @@ categories: ["DevOps"]
 ## What I Did Here
 
 After installing Docker, I wanted to run an actual Ubuntu container — not just `hello-world`. The steps inside this post are the same on **Arch Linux** and **Ubuntu** hosts. Only the Docker *installation* differs — see [Docker on Arch Linux and Ubuntu](/posts/dockers/) for that part.
+
+> [!TIP]
+> If you added yourself to the `docker` group, you can drop `sudo` from all the `docker` commands below.
 
 ---
 
@@ -40,7 +44,7 @@ What those flags mean:
 - **`-t`** — give me a terminal inside the container
 - **`--name my-container`** — name it so I can find it later
 
-Your shell prompt changes — you are **inside** the container now.
+Your shell prompt changes — you are **inside** the container now. Type `exit` to leave. That also stops the container, because the shell was its main process.
 
 ### Update packages inside the container
 
@@ -70,6 +74,9 @@ sudo docker start my-container
 
 # Re-enter a running container
 sudo docker exec -it my-container bash
+
+# Delete the container (stop it first)
+sudo docker rm my-container
 ```
 
 ---
@@ -81,8 +88,7 @@ Make sure Docker is installed and running on your Ubuntu machine first:
 ```bash
 sudo apt update
 sudo apt install docker.io
-sudo systemctl start docker
-sudo systemctl enable docker
+sudo systemctl enable --now docker
 systemctl status docker
 ```
 
@@ -124,6 +130,9 @@ sudo docker start my-container
 
 # Re-enter a running container
 sudo docker exec -it my-container bash
+
+# Delete the container (stop it first)
+sudo docker rm my-container
 ```
 
 ---

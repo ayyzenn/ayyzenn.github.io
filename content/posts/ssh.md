@@ -1,5 +1,6 @@
 ---
 title: "SSH: How I Connect to Remote Servers"
+description: "How I install SSH on Arch and Ubuntu, connect to a remote machine, and set up key login so I skip the password."
 author: "Saad"
 date: 2021-08-14
 tags: ["ssh", "ubuntu", "arch-linux", "linux"]
@@ -56,9 +57,17 @@ If it fails, install the server:
 
 **Ubuntu:**
 
+Ubuntu desktop does **not** ship with the SSH server installed — you have to add it yourself. It starts automatically after install.
+
 ```bash
 sudo apt update
 sudo apt install openssh-server
+```
+
+If the `ufw` firewall is on, allow SSH:
+
+```bash
+sudo ufw allow ssh
 ```
 
 **Arch Linux:**
@@ -71,10 +80,18 @@ sudo systemctl enable --now sshd
 Check it's running:
 
 ```bash
+# Arch
 sudo systemctl status sshd
+
+# Ubuntu (the service is called ssh)
+sudo systemctl status ssh
 ```
 
-Ubuntu does **not** ship with the SSH server installed — you have to add it yourself.
+To connect, you also need the server's IP address. Run this on the remote machine:
+
+```bash
+ip a
+```
 
 ## Connect
 
@@ -102,6 +119,62 @@ ssh ayysaad@192.168.1.20
 
 Swap the username and IP for your own setup.
 
+## Log In With a Key Instead of a Password
+
+Typing the password every time gets old. An SSH key fixes that.
+
+1. Create a key on your **local** machine (press Enter to accept the default path; a passphrase is optional but a good idea):
+
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+
+2. Copy the public key to the remote machine:
+
+   ```bash
+   ssh-copy-id your_username@host_ip_address
+   ```
+
+3. Connect again. It should log you in without asking for the account password:
+
+   ```bash
+   ssh your_username@host_ip_address
+   ```
+
+> [!CAUTION]
+> Only ever share the `.pub` file. The private key (`~/.ssh/id_ed25519`) never leaves your machine.
+
+## Save Hosts in ~/.ssh/config
+
+So I don't have to remember IPs, I can give each machine a short name in `~/.ssh/config`:
+
+```text
+Host ubuntu-vm
+    HostName 192.168.1.80
+    User ubuntu
+    IdentityFile ~/.ssh/id_ed25519
+```
+
+Now this is enough:
+
+```bash
+ssh ubuntu-vm
+```
+
+## Copy Files
+
+`scp` copies files over SSH. From local to remote:
+
+```bash
+scp file.txt your_username@host_ip_address:~/
+```
+
+From remote to local:
+
+```bash
+scp your_username@host_ip_address:~/file.txt .
+```
+
 ## Quick Reference
 
 | Task | Ubuntu | Arch Linux |
@@ -110,3 +183,4 @@ Swap the username and IP for your own setup.
 | Install server | `sudo apt install openssh-server` | `sudo pacman -S openssh` |
 | Enable server | starts automatically | `sudo systemctl enable --now sshd` |
 | Connect | `ssh user@ip` | `ssh user@ip` |
+| Key login | `ssh-copy-id user@ip` | `ssh-copy-id user@ip` |

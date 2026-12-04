@@ -1,8 +1,9 @@
 ---
 title: "Agentic RAG: My Multi-Agent Setup with Gemini and ChromaDB"
+description: "How I built a three-agent RAG system with Gemini and ChromaDB that starts simple and escalates to HyDE and query decomposition."
 author: "Saad"
 date: 2025-10-29
-tags: ["agentic rag", "multi-agent", "gemini", "chromadb", "query decomposition", "hyde", "ai agents"]
+tags: ["rag", "ai-agents", "multi-agent", "gemini", "chromadb", "python"]
 categories: ["AI-ML"]
 ---
 ## What I Built
@@ -25,7 +26,7 @@ The system tries the fast path first. If the answer is weak, it automatically sw
 
 The system follows a sophisticated multi-agent workflow:
 
-```
+```text
 User Query
     ↓
 Router Agent (evaluates query complexity & routes)
@@ -56,12 +57,19 @@ Final Answer
 
 ### Prerequisites
 
-```bash
-# System requirements
-Python 3.8+
+```text
+Python 3.9+
 4GB+ RAM (for embeddings and model processing)
-Google Gemini API Key
+Google Gemini API key
 ```
+
+Check your Python version:
+
+```bash
+python --version
+```
+
+You can get a free Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
 ### Installation
 
@@ -78,19 +86,26 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+> [!NOTE]
+> `requirements.txt` pulls in PyTorch and `sentence-transformers`, so the install is large. On the first run, the `all-MiniLM-L6-v2` embedding model is also downloaded once.
+
 ### Configuration
 
-Create a `.env` file with your Gemini API key:
+Create a `.env` file in the project root (next to `agentic_rag.py`) with your Gemini API key:
 
 ```bash
-echo "GEMINI_API_KEY=your_actual_api_key_here" > .env
+echo "GEMINI_API_KEY=YOUR_API_KEY" > .env
 ```
+
+Keep `.env` out of Git so the key is never pushed.
 
 ### Running the System
 
 ```bash
 python agentic_rag.py
 ```
+
+On startup it reads the `.txt` files in `docs/`, chunks them, and stores them in ChromaDB. When you see `System ready!`, it works. Type `quit` to exit.
 
 Choose your output mode:
 - **silent**: Shows only the final answer
@@ -105,7 +120,7 @@ Choose your output mode:
 
 Complex queries are automatically broken down into simpler sub-queries for better retrieval coverage.
 
-```python
+```text
 # Example transformation
 Original: "Compare AI applications in healthcare versus finance"
 
@@ -124,7 +139,7 @@ Decomposed:
 
 Generates a hypothetical "ideal answer" first, then uses its embedding to find similar real documents.
 
-```python
+```text
 # HyDE Process
 1. Generate hypothetical answer using LLM
 2. Embed the hypothetical answer
@@ -141,7 +156,7 @@ Generates a hypothetical "ideal answer" first, then uses its embedding to find s
 
 Creates multiple phrasings of the query to capture different perspectives and improve retrieval coverage.
 
-```python
+```text
 # Example query variations
 Original: "How is AI used in medicine?"
 
@@ -162,7 +177,7 @@ Variations:
 
 ### Simple Query (Basic Generator)
 
-```bash
+```text
 Ask your question: What is AI in healthcare?
 
 [Router] → Using Basic Generator Agent
@@ -175,7 +190,7 @@ used to improve patient care, diagnosis, and treatment...
 
 ### Complex Query (Advanced Generator)
 
-```bash
+```text
 Ask your question: Compare and contrast AI applications in healthcare 
 versus finance, including specific use cases and challenges.
 
@@ -200,16 +215,27 @@ use cases, benefits, and challenges for both domains]
 
 ### Core Settings (config.py)
 
+These are the main settings in `config.py` (trimmed):
+
 ```python
 # Model Configuration
 GEMINI_MODEL = "gemini-2.5-flash"
-TEMPERATURE = 0.1
-MAX_TOKENS = 2048
+
+AGENT_CONFIG = {
+    "temperature": 0.7,
+    "max_output_tokens": 2048,
+}
+
+# Vector Store
+VECTOR_STORE_CONFIG = {
+    "collection_name": "knowledge_base",
+    "embedding_model": "all-MiniLM-L6-v2",
+}
 
 # Retrieval Settings
-BASIC_RETRIEVAL_COUNT = 3
-ADVANCED_RETRIEVAL_COUNT = 5
-SIMILARITY_THRESHOLD = 0.7
+BASIC_GENERATOR_CONFIG = {
+    "n_results": 3,  # chunks retrieved by the basic agent
+}
 
 # Chunking Configuration
 CHUNK_CONFIG = {
@@ -218,13 +244,15 @@ CHUNK_CONFIG = {
 }
 
 # Evaluation Thresholds
-QUALITY_THRESHOLD = 0.7
-CONFIDENCE_THRESHOLD = 0.8
+EVALUATION_CONFIG = {
+    "min_confidence_score": 0.6,
+    "min_completeness_score": 0.7,
+}
 ```
 
 ### Adding Custom Documents
 
-```bash
+```text
 # Simply add .txt files to the docs/ directory
 docs/
 ├── about_me.txt
@@ -233,6 +261,8 @@ docs/
 ├── healthcare.txt
 └── your_custom_document.txt  # Automatically processed
 ```
+
+The ChromaDB collection is kept in memory, so it is rebuilt from `docs/` every time you start the script. Just restart it after adding new files.
 
 ---
 
@@ -252,6 +282,7 @@ The Router Agent uses sophisticated LLM-based evaluation to assess answer qualit
 ### Escalation Logic
 
 ```python
+# Simplified logic
 if answer_quality < QUALITY_THRESHOLD:
     # Escalate to Advanced Generator
     advanced_response = advanced_generator.generate(query)
@@ -262,7 +293,7 @@ else:
 
 ---
 
-## Performance Metrics
+## Rough Performance
 
 ### Response Times
 
@@ -277,12 +308,6 @@ else:
 - **Memory**: ~2-3GB (embeddings + models)
 - **Storage**: ~500MB (vector store + documents)
 - **CPU**: Moderate during inference, low at rest
-
-### Accuracy Improvements
-
-- **Basic queries**: 85% satisfaction rate
-- **Complex queries**: 92% satisfaction rate with advanced techniques
-- **Overall system**: 89% user satisfaction
 
 ---
 
@@ -330,7 +355,7 @@ class PineconeVectorStore:
 
 Here's a detailed trace of how the system handles a complex query:
 
-```
+```text
 Query: "What are the ethical implications of AI in healthcare and finance?"
 
 Step 1: Router Analysis

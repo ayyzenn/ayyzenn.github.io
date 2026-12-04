@@ -1,13 +1,14 @@
 ---
 title: "Jenkins on Arch Linux: How I Set It Up on i3"
+description: "Installing Jenkins and Java on Arch Linux, running a first test job, and building a pipeline from a GitHub Jenkinsfile."
 author: "Saad"
 date: 2026-02-09
-tags: ["jenkins", "devops", "arch-linux", "ci-cd", "automation"]
+tags: ["jenkins", "arch-linux", "ci-cd", "github", "automation"]
 categories: ["DevOps"]
 ---
 ## Why I Wrote This
 
-I run Arch Linux with i3 and wanted Jenkins locally for CI/CD experiments. This covers Java 21, the Jenkins install, a test job, and a GitHub pipeline — exactly what I ran on my machine.
+I run Arch Linux with i3 and wanted Jenkins locally for CI/CD experiments. This covers Java, the Jenkins install, a test job, and a GitHub pipeline — exactly what I ran on my machine.
 
 ---
 
@@ -36,13 +37,16 @@ It needs a **stable, Long-Term Support (LTS)** version of Java.
 
 ### Recommended Java Versions
 
-| Java Version | Type    | Recommendation      |
-| ------------ | ------- | ------------------- |
-| Java 17      | LTS     | Stable — works well |
-| Java 21      | LTS     | Best choice         |
-| Java 25      | Non-LTS | Not recommended     |
+| Java Version | Type | Recommendation                         |
+| ------------ | ---- | -------------------------------------- |
+| Java 17      | LTS  | No longer supported by current Jenkins |
+| Java 21      | LTS  | Supported                              |
+| Java 25      | LTS  | Supported                              |
 
-In this guide we use **Java 21 (LTS)** on Arch.
+I used **Java 21 (LTS)** when I first set this up.
+
+> [!NOTE]
+> The Arch `jenkins` package now depends on **Java 25** (`java-runtime=25`), so the steps below install Java 25. Jenkins supports both Java 21 and 25. Non-LTS versions (like 22, 23, 24) are not supported.
 
 ---
 
@@ -54,26 +58,33 @@ First, check which Java version you have:
 java -version
 ```
 
-If you see something like Java 25 or a non‑LTS version, remove it:
+If you see Java 17 or older, or a non‑LTS version, you can remove it:
 
 ```bash
-# Remove the current OpenJDK package (example: jdk-openjdk)
-sudo pacman -Rns jdk-openjdk
+# Remove the old OpenJDK package (example: jdk17-openjdk)
+sudo pacman -Rns jdk17-openjdk
 
 # Optionally clean unused dependencies
 sudo pacman -Rns $(pacman -Qtdq)
 ```
 
-If you already have Java 21 installed, you can skip removal.
+If you already have Java 25 installed, you can skip removal. Removing other Java versions is optional, since Arch can keep several installed side by side.
 
 ---
 
-## 4. Install Java 21 (LTS) on Arch
+## 4. Install Java 25 (LTS) on Arch
 
-Install Java 21 JDK:
+Install Java 25 JDK:
 
 ```bash
-sudo pacman -S jdk21-openjdk
+sudo pacman -S jdk25-openjdk
+```
+
+If you have more than one Java installed, make Java 25 the default:
+
+```bash
+archlinux-java status
+sudo archlinux-java set java-25-openjdk
 ```
 
 Verify the version:
@@ -85,10 +96,10 @@ java -version
 You should see something like:
 
 ```text
-openjdk version "21.x.x" 20xx-xx-xx
+openjdk version "25.x.x" 20xx-xx-xx
 ```
 
-If the version shows `21`, you are good.
+If the version shows `25`, you are good.
 
 ---
 
@@ -105,9 +116,9 @@ sudo pacman -S jenkins
 During installation you may see something like:
 
 ```text
-There are 2 providers available for java-runtime=21:
-1) jdk21-openjdk
-2) jre21-openjdk
+There are 2 providers available for java-runtime=25:
+1) jdk25-openjdk
+2) jre25-openjdk
 ```
 
 Choose:
@@ -116,22 +127,16 @@ Choose:
 1
 ```
 
-This means Jenkins will use the JDK 21 runtime.
+This means Jenkins will use the JDK 25 runtime. If you already installed `jdk25-openjdk` in the previous step, pacman will not ask.
 
 ---
 
 ## 6. Start and Enable Jenkins Service
 
-Start Jenkins now:
+Start Jenkins now and enable it to start on boot:
 
 ```bash
-sudo systemctl start jenkins
-```
-
-Enable Jenkins to start on boot:
-
-```bash
-sudo systemctl enable jenkins
+sudo systemctl enable --now jenkins
 ```
 
 Check that it is running:
@@ -146,25 +151,30 @@ You should see something like:
 Active: active (running)
 ```
 
-If it is not active, read the last few lines of the status output for errors.
+If it is not active, read the last few lines of the status output for errors, or check the full log with `journalctl -u jenkins`.
+
+The first start can take a minute while Jenkins unpacks itself.
 
 ---
 
 ## 7. Open Jenkins in Your Browser
 
-By default Jenkins listens on port **8080**.
+On Arch, the `jenkins` package listens on port **8090** by default (most other guides use 8080).
 
 Open your browser and go to:
 
 ```text
-http://localhost:8080
+http://localhost:8090
 ```
+
+The port is set in `/etc/conf.d/jenkins` (look for `--httpPort`). If you change it, run `sudo systemctl restart jenkins`.
 
 You should see the Jenkins unlock screen.
 
 If you cannot open it:
 
 - Check that Jenkins is running: `systemctl status jenkins`
+- Check that you are using the right port: `sudo ss -tlnp | grep java`
 - Check firewall rules (if you use one)
 
 ---
@@ -257,18 +267,18 @@ If you see this, your first Jenkins job is working correctly.
 
 Jenkins uses these main paths on Arch:
 
-| Purpose        | Path                             |
-| ------------- | -------------------------------- |
-| Jenkins home  | `/var/lib/jenkins`              |
-| Jobs          | `/var/lib/jenkins/jobs/`        |
-| Job workspace | `/var/lib/jenkins/workspace/`   |
-| Config        | `/etc/conf.d/jenkins`           |
-| Logs          | `/var/log/jenkins/`             |
+| Purpose       | Path                          |
+| ------------- | ----------------------------- |
+| Jenkins home  | `/var/lib/jenkins`            |
+| Jobs          | `/var/lib/jenkins/jobs/`      |
+| Job workspace | `/var/lib/jenkins/workspace/` |
+| Config        | `/etc/conf.d/jenkins`         |
+| Logs          | `journalctl -u jenkins`       |
 
 For example, to see files for your job:
 
 ```bash
-ls /var/lib/jenkins/jobs/hello-jenkins/
+sudo ls /var/lib/jenkins/jobs/hello-jenkins/
 ```
 
 ---
@@ -467,6 +477,8 @@ git remote add origin https://github.com/ayyzenn/jenkins-pipeline-demo.git
 git push -u origin main
 ```
 
+If Git asks for a password, use a GitHub personal access token (see section 21). GitHub does not accept your account password for `git push` over HTTPS.
+
 Now GitHub has:
 
 - `app.sh`
@@ -476,12 +488,12 @@ Now GitHub has:
 
 ## 21. Create a GitHub Token for Jenkins
 
-Jenkins needs permission to pull from your private or API-protected repos.
+Jenkins needs permission to pull from your private or API-protected repos. If your repo is public, this step and the next one are optional.
 
 1. On GitHub, go to **Settings → Developer settings → Personal access tokens**
 2. Create a new token (classic or fine-grained)
-3. Give it **repo** access
-4. Copy the token (keep it secret)
+3. Give it access to the repo: **repo** scope for a classic token, or **Contents: Read-only** for a fine-grained token on `jenkins-pipeline-demo`
+4. Copy the token (keep it secret, GitHub shows it only once)
 
 You will use this token as a password in Jenkins credentials.
 
@@ -492,7 +504,7 @@ You will use this token as a password in Jenkins credentials.
 In Jenkins:
 
 1. Go to **Manage Jenkins → Credentials**
-2. Select a **(global)** domain (or create one)
+2. Under **Stores scoped to Jenkins**, click **System**, then **Global credentials (unrestricted)**
 3. Click **Add Credentials**
 
 Fill in:
@@ -536,7 +548,7 @@ Then fill in:
   https://github.com/ayyzenn/jenkins-pipeline-demo.git
   ```
 
-- **Credentials**: select `github-token`
+- **Credentials**: select `github-token` (or leave it as `- none -` for a public repo)
 - **Branch Specifier**:
 
   ```text
@@ -588,7 +600,7 @@ If you see `Finished: SUCCESS`, your GitHub-based Jenkins Pipeline is working.
 
 You now know how to:
 
-- Install **Java 21** and **Jenkins** on Arch Linux
+- Install **Java 25** and **Jenkins** on Arch Linux
 - Start and manage the `jenkins` systemd service
 - Create a **freestyle job** that runs shell commands
 - Understand where Jenkins stores its **jobs** and **workspaces**

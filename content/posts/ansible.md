@@ -1,8 +1,9 @@
 ---
 title: "Ansible for Beginners: My First Real Automation"
+description: "My first steps with Ansible: inventory, ad-hoc commands, and a simple playbook, run from Arch Linux against an Ubuntu server."
 author: "Saad"
 date: 2026-01-15
-tags: ["ansible", "devops", "automation", "linux", "configuration-management"]
+tags: ["ansible", "automation", "configuration-management", "arch-linux", "ubuntu", "ssh"]
 categories: ["DevOps"]
 ---
 ## What is Ansible? (In Simple Words)
@@ -60,6 +61,29 @@ ansible --version
 ```
 
 The managed Ubuntu server only needs Python and SSH — Ansible installs nothing extra there by default.
+
+If SSH is not installed on the Ubuntu server yet, install and start it there:
+
+```bash
+sudo apt install openssh-server
+sudo systemctl enable --now ssh
+```
+
+### Set Up SSH Key Access
+
+Ansible connects over SSH, so the control node should be able to log in without typing the SSH password every time.
+
+On the Arch machine:
+
+```bash
+ssh-keygen -t ed25519
+ssh-copy-id ubuntu@192.168.1.80
+ssh ubuntu@192.168.1.80
+```
+
+If the last command logs you in without asking for a password, you are ready. Type `exit` to come back.
+
+Replace `ubuntu` and `192.168.1.80` with your own user and server IP.
 
 ---
 

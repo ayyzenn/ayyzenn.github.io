@@ -1,8 +1,9 @@
 ---
 title: "Jenkins + Docker Pipeline from GitHub"
+description: "A Jenkins pipeline that pulls code from GitHub, builds a Docker image, and runs a container automatically."
 author: "Saad"
 date: 2026-02-10
-tags: ["jenkins", "docker", "ci-cd", "github", "devops"]
+tags: ["jenkins", "docker", "ci-cd", "github"]
 categories: ["DevOps"]
 ---
 ## What I Built
@@ -30,27 +31,45 @@ You click **Build Now** (or trigger from GitHub), and Jenkins does the rest.
 
 You should already have:
 
-- Jenkins installed and working
+- Jenkins installed and working (my [Jenkins on Arch Linux]({{< relref "jenkins-on-arch-linux.md" >}}) post covers this)
+- Git installed on the Jenkins machine
 - Docker installed and working
 - Jenkins user allowed to run Docker (for example, by adding the `jenkins` user to the `docker` group)
 
-On many systems this looks like:
-
-**Ubuntu** (after adding your user to the `docker` group):
-
-```bash
-sudo usermod -aG docker jenkins
-sudo systemctl restart jenkins
-```
+If Docker is not installed yet:
 
 **Arch Linux:**
 
 ```bash
+sudo pacman -S docker
+sudo systemctl enable --now docker
+```
+
+**Ubuntu:**
+
+```bash
+sudo apt update
+sudo apt install docker.io
+sudo systemctl enable --now docker
+```
+
+Then let the `jenkins` user run Docker. This is the same on Arch and Ubuntu:
+
+```bash
 sudo usermod -aG docker jenkins
 sudo systemctl restart jenkins
 ```
 
-Then log out and log back in, and make sure a simple `docker ps` works from the Jenkins environment.
+Jenkins only picks up the new group after the restart. Check that the `jenkins` user can talk to Docker:
+
+```bash
+sudo -u jenkins docker ps
+```
+
+If this prints an empty container list (and no "permission denied" error), you are ready.
+
+> [!CAUTION]
+> Being in the `docker` group is almost the same as having root on that machine. That is fine for a local learning setup, but be careful on shared servers.
 
 ---
 
@@ -78,7 +97,7 @@ Each file has a clear role:
 This is a simple shell script that prints some information.
 It proves that the container actually runs.
 
-```sh
+```bash
 #!/bin/sh
 
 echo "Hello from GitHub + Jenkins Pipeline"
@@ -98,7 +117,7 @@ chmod +x app.sh
 
 This Dockerfile builds a small image using Alpine Linux:
 
-```Dockerfile
+```dockerfile
 FROM alpine:latest
 
 WORKDIR /app
@@ -115,7 +134,7 @@ Explanation:
 - Makes it executable
 - Runs `./app.sh` when the container starts
 
-If you build and run this locally, you should see the same output that Jenkins will show later:
+If you build and run this locally (from the folder with these files), you should see the same output that Jenkins will show later:
 
 ```bash
 docker build -t jenkins-demo-app .
@@ -176,7 +195,7 @@ pipeline {
 
 ## Put the Code on GitHub
 
-In your local folder:
+Create a new empty repository on GitHub first (for example `jenkins-pipeline-demo`). Then, in your local folder:
 
 ```bash
 git init
@@ -210,7 +229,7 @@ Scroll down to the **Pipeline** section and set:
 - **SCM**: `Git`
 - **Repository URL**: your GitHub repo, for example  
   `https://github.com/your-username/jenkins-pipeline-demo.git`
-- **Credentials**: (optional) your GitHub token, if the repo is private
+- **Credentials**: (optional) your GitHub token, if the repo is private (Username with password: GitHub username + token)
 - **Branch Specifier**: `*/main`
 - **Script Path**: `Jenkinsfile`
 
@@ -241,10 +260,18 @@ Linux ...
 Mon Feb 10 12:34:56 UTC 2026
 ```
 
-If there are Docker permission errors, check:
+If there are Docker permission errors (like `permission denied while trying to connect to the Docker daemon socket`), check:
 
-- Jenkins user in `docker` group
-- Docker daemon is running
+- Jenkins user in `docker` group: `groups jenkins`
+- Jenkins was restarted after adding the group: `sudo systemctl restart jenkins`
+- Docker daemon is running: `systemctl status docker`
+
+To clean up the test image and container afterwards:
+
+```bash
+docker rm -f jenkins-demo-container
+docker rmi jenkins-demo-app
+```
 
 ---
 

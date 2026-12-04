@@ -1,8 +1,9 @@
 ---
 title: "LlamaIndex + Text-to-SQL: What I Learned"
+description: "How I used LlamaIndex and a local Ollama model to ask a SQLite database questions in plain English."
 author: "Saad"
 date: 2025-10-27
-tags: ["llamaindex", "text-to-sql", "llm", "sql", "ai agents", "langchain"]
+tags: ["llm", "llamaindex", "text-to-sql", "ollama", "sql", "python"]
 categories: ["AI-ML"]
 ---
 ## What I Was Trying to Do
@@ -15,7 +16,45 @@ Key capabilities include:
 * Converting **unstructured context** into structured insights.
 * Dynamically retrieving **relevant schemas or tables** for complex databases.
 
-> **Note:** Never expose full write-access databases to LLMs. Always use **read-only credentials** or **sandboxed environments** for safety.
+> [!WARNING]
+> Never expose full write-access databases to LLMs. Always use **read-only credentials** or **sandboxed environments** for safety.
+
+---
+
+## Prerequisites
+
+Everything here runs locally with [Ollama](https://ollama.com), so you need it installed and running first.
+
+Arch Linux:
+
+```bash
+sudo pacman -S ollama
+sudo systemctl enable --now ollama
+```
+
+Ubuntu:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Pull the chat model and the embedding model used in this post:
+
+```bash
+ollama pull llama3
+ollama pull nomic-embed-text
+```
+
+Then create a virtual environment (Python 3.9+) and install the packages:
+
+```bash
+python -m venv venv
+source venv/bin/activate
+
+pip install llama-index llama-index-llms-ollama llama-index-embeddings-ollama sqlalchemy
+```
+
+Put all the code below in one Python file and run it from top to bottom, since each step uses variables from the one before.
 
 ---
 
@@ -95,7 +134,10 @@ query_engine = NLSQLTableQueryEngine(
     embed_model=embed_model,
 )
 response = query_engine.query("Which city has the highest population?")
+print(response)
 ```
+
+You can also see the SQL it generated with `print(response.metadata["sql_query"])`.
 
 **Output:**
 
@@ -138,6 +180,7 @@ query_engine = SQLTableRetrieverQueryEngine(
     sql_database, obj_index.as_retriever(similarity_top_k=1)
 )
 response = query_engine.query("Which city has the highest population?")
+print(response)
 ```
 
 > **Result:** Tokyo has the highest population.
@@ -151,7 +194,10 @@ response = query_engine.query("Which city has the highest population?")
 You can embed individual rows to allow **semantic row retrieval**:
 
 ```python
+from sqlalchemy import select
 from llama_index.core.schema import TextNode
+
+stmt = select(city_stats_table)
 
 with engine.connect() as connection:
     results = connection.execute(stmt).fetchall()
@@ -163,11 +209,11 @@ city_rows_retriever = city_rows_index.as_retriever(similarity_top_k=1)
 
 This helps for ambiguous queries like:
 
-> How many cities belong to a specific country?”
+> "How many cities belong to a specific country?"
 
 ### 2. Column-Level Embeddings
 
-Instead of indexing full rows, you can embed **distinct column values** for better efficiency:
+Instead of indexing full rows, you can embed **distinct column values** for better efficiency. Here is the idea (the loop body would build an index per column, like the row example above):
 
 ```python
 for column_name in ["city_name", "country"]:
@@ -198,6 +244,7 @@ query_engine = RetrieverQueryEngine.from_args(nl_sql_retriever)
 response = query_engine.query(
     "Return the top 5 cities with the highest population."
 )
+print(response)
 ```
 
 ---

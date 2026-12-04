@@ -1,8 +1,9 @@
 ---
 title: "Ollama + DeepSeek: How I Run LLMs Locally"
+description: "How I install Ollama on Arch Linux and Ubuntu, pull DeepSeek-R1, and chat with it from the terminal."
 author: "Saad"
 date: 2025-02-03
-tags: ["ollama", "deepseek", "llm", "arch-linux", "ubuntu"]
+tags: ["llm", "ollama", "deepseek", "arch-linux", "ubuntu"]
 categories: ["AI-ML"]
 ---
 ## Why I Use Ollama
@@ -22,6 +23,9 @@ sudo pacman -Syu
 sudo pacman -S ollama
 ```
 
+> [!TIP]
+> The plain `ollama` package runs on the CPU. If you have an NVIDIA GPU, install `ollama-cuda` instead. For AMD GPUs, use `ollama-rocm`.
+
 Enable and start the service:
 
 ```bash
@@ -40,13 +44,24 @@ Install Ollama with the official install script:
 curl -fsSL https://ollama.com/install.sh | sh
 ```
 
-Start the service:
+The script sets up an `ollama` service for you. Make sure it is enabled and running:
 
 ```bash
 sudo systemctl enable ollama
 sudo systemctl start ollama
 sudo systemctl status ollama
 ```
+
+### Check the install
+
+On either distro, check that the CLI and the server both work:
+
+```bash
+ollama --version
+curl http://localhost:11434
+```
+
+The `curl` command should print `Ollama is running`.
 
 ---
 
@@ -72,6 +87,8 @@ This example uses **deepseek-r1**. You can swap the name for any model you prefe
 ```bash
 ollama pull deepseek-r1
 ```
+
+The default `deepseek-r1` tag is the 8B model and is a few GB. On a laptop with little RAM, a smaller tag like `deepseek-r1:1.5b` works too. Just use the same name in the commands below.
 
 ### Step 2: Confirm it is installed
 
@@ -99,7 +116,7 @@ Ask the model to write a short program:
 echo "Write a Python program to calculate factorial using recursion." | ollama run deepseek-r1
 ```
 
-Example output:
+Example output (DeepSeek-R1 first prints its reasoning inside `<think>` tags, then the answer):
 
 ```python
 def factorial(n):

@@ -1,8 +1,9 @@
 ---
 title: "RESTful API with Web Scraping: My FastAPI + Flask Project"
+description: "A step-by-step run of my scraping backend with FastAPI, Flask, PostgreSQL, and MongoDB, all set up with Docker."
 author: "Saad"
 date: 2026-03-07
-tags: ["python", "fastapi", "flask", "web-scraping", "postgresql", "mongodb", "rest-api", "beautifulsoup", "selenium"]
+tags: ["python", "fastapi", "flask", "web-scraping", "rest-api", "docker"]
 categories: ["Others"]
 ---
 ## What This Project Is
@@ -49,9 +50,47 @@ Make sure you have:
 
 - **Python 3.11 or 3.12** (recommended — some packages may not support the newest Python yet)
 - **Docker and Docker Compose** (for PostgreSQL and MongoDB)
-- **Git** (for version control)
+- **Git** (to clone the project)
 
 You do **not** need to install PostgreSQL or MongoDB on your system. Docker will run them in containers.
+
+If you don't have Docker yet, install it and start the service.
+
+Arch Linux:
+
+```bash
+sudo pacman -S docker docker-compose
+sudo systemctl enable --now docker
+```
+
+Ubuntu:
+
+```bash
+sudo apt install docker.io docker-compose-v2
+sudo systemctl enable --now docker
+```
+
+To run `docker` without `sudo`, add yourself to the `docker` group, then log out and back in:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Check that it works:
+
+```bash
+docker run --rm hello-world
+```
+
+### Get the Code
+
+Clone the repo into a folder called `backend` (the rest of this post uses that name):
+
+```bash
+cd ~/Desktop
+git clone https://github.com/ayyzenn/restful-api-scraping-pipelines.git backend
+cd backend
+```
 
 ---
 
@@ -78,7 +117,8 @@ backend/
 │   └── init_db.py          # Create tables
 ├── config.py               # Settings (env variables)
 ├── docker-compose.yml      # PostgreSQL + MongoDB
-├── requirements.txt       # Python packages
+├── .env.example            # Example settings (copy to .env)
+├── requirements.txt        # Python packages
 └── README.md
 ```
 
@@ -117,7 +157,15 @@ pip install -r requirements.txt
 
 This installs FastAPI, Flask, BeautifulSoup, Selenium, SQLAlchemy, PyMongo, and other libraries.
 
-If you get errors with `psycopg2` or `pydantic`, try using Python 3.11 or 3.12. Some packages may not fully support the newest Python yet.
+If you get errors with `psycopg` or `pydantic`, try using Python 3.11 or 3.12. Some packages may not fully support the newest Python yet.
+
+### Settings (.env)
+
+The database settings are read from a `.env` file. The defaults already match the Docker setup, so you only need this if you want to change them:
+
+```bash
+cp .env.example .env
+```
 
 ---
 
@@ -128,7 +176,7 @@ PostgreSQL and MongoDB run inside Docker containers. You do not need to install 
 Start both databases:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 The `-d` flag runs them in the background. You should see something like:
@@ -145,6 +193,9 @@ docker ps
 ```
 
 You should see two containers: one for PostgreSQL (port 5432) and one for MongoDB (port 27017).
+
+> [!NOTE]
+> Older Docker setups use `docker-compose` (with a hyphen) instead of `docker compose`. Both run the same file.
 
 ---
 
@@ -190,6 +241,12 @@ http://localhost:8000
 ```
 
 You will see a welcome message with links to the API docs and endpoints.
+
+You can also check it from a second terminal:
+
+```bash
+curl http://localhost:8000/health
+```
 
 ---
 
@@ -270,7 +327,7 @@ You will see a list of Flask endpoints. For example, **POST /process/text** lets
 **Use when:** The website uses JavaScript to load content. The data appears only after the page runs scripts.
 
 - **Pros:** Can handle complex, dynamic sites
-- **Cons:** Slower, needs Chrome/Chromium and chromedriver
+- **Cons:** Slower, needs Chrome/Chromium and chromedriver (Selenium 4 can download the right chromedriver for you, but the browser must be installed)
 
 **Example:** Single-page apps (SPAs), sites that load data via AJAX
 
@@ -363,12 +420,12 @@ curl -X POST http://localhost:8000/scrape \
 
 | Task | Command |
 | ---- | ------- |
-| Start databases | `docker-compose up -d` |
-| Stop databases | `docker-compose down` |
+| Start databases | `docker compose up -d` |
+| Stop databases | `docker compose down` |
 | Create tables | `python -m db.init_db` |
 | Run FastAPI | `uvicorn app.main:app --reload --port 8000` |
 | Run Flask | `python flask_service/app.py` |
-| API docs | Open http://localhost:8000/docs |
+| API docs | Open `http://localhost:8000/docs` |
 
 ---
 

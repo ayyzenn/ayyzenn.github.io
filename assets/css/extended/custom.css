@@ -160,3 +160,132 @@
 .post-footer .paginav .title {
     font-size: 0.7rem;
 }
+
+/* ---------- Colors ---------- */
+/* Dark (default): deep neutral background, soft text, one calm blue accent. */
+:root[data-theme="dark"] {
+    --theme: #121418;
+    --entry: #181b20;
+    --primary: #e4e6ea;
+    --secondary: #8a909a;
+    --tertiary: #2a2e36;
+    --content: #c8ccd2;
+    --code-block-bg: #16191e;
+    --code-bg: #1e2228;
+    --border: #252931;
+    --accent: #7aa2f7;
+}
+
+/* Light: same layout, accent tuned for a white background. */
+:root:not([data-theme="dark"]) {
+    --accent: #3a64c8;
+}
+
+/* Links in posts: accent-colored underline, text stays readable. */
+.md-content a:not(.anchor) {
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+}
+
+.md-content a:not(.anchor):hover {
+    color: var(--accent);
+}
+
+/* Active menu item and hovered nav links use the accent. */
+.menu .active {
+    text-decoration-color: var(--accent);
+}
+
+.menu a:hover {
+    color: var(--accent);
+}
+
+/* Note boxes: the NOTE type follows the site accent. */
+.callout-note { --callout-color: var(--accent); }
+
+/* Selection color. */
+::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* No movement on hover (no animations). */
+.post-entry,
+.post-entry:hover,
+.post-entry:focus-within {
+    transform: none;
+    transition: none;
+}
+
+.post-entry:hover {
+    border-color: var(--accent);
+}
+
+/* ---------- Code ---------- */
+/* Inline code: subtle chip. Code blocks: thin border so they sit on the page. */
+.md-content code {
+    color: var(--primary);
+    background: var(--code-bg);
+    border-radius: 4px;
+}
+
+.md-content .highlight:not(table),
+.md-content pre {
+    border: 1px solid var(--border);
+}
+
+.md-content .highlight pre,
+.md-content .highlight pre code {
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* ---------- Homepage recent posts ---------- */
+.home-recent {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    text-align: start;
+}
+
+.home-recent h2 {
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary);
+}
+
+.home-recent ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-recent li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 6px 0;
+}
+
+.home-recent li a:hover,
+.home-recent-all:hover {
+    color: var(--accent);
+}
+
+.home-recent time {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: var(--secondary);
+}
+
+.home-recent-all {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--secondary);
+}

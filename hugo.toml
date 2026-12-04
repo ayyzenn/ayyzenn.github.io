@@ -18,7 +18,7 @@ locale = 'en-us'
     ShowCodeCopyButtons = true
     ShowPostNavLinks = true
     taglist = true
-    defaultTheme = 'auto'
+    defaultTheme = 'dark'
     lazyLoadImages = true
     mainSections = ["posts"]
     hideFooter = true
@@ -95,6 +95,9 @@ locale = 'en-us'
 [[related.indices]]
     name   = "categories"
     weight = 40
+
+[markup.highlight]
+    style = 'tokyonight-night'
 
 [outputs]
     home = ["HTML", "RSS", "JSON"]

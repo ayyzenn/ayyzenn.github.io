@@ -134,11 +134,11 @@ def chunk_text(text, max_words=100):
 
 def preprocess_documents(doc_folder):
     all_chunks = []
-    for filename in os.listdir(doc_folder):
+    for filename in sorted(os.listdir(doc_folder)):
         if filename.endswith(".txt"):
             # Process each document
             path = os.path.join(doc_folder, filename)
-            with open(path, 'r') as f:
+            with open(path, 'r', encoding='utf-8') as f:
                 raw = f.read()
                 cleaned = clean_text(raw)
                 chunks = chunk_text(cleaned)

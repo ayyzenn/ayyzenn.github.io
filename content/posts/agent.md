@@ -53,7 +53,7 @@ This project uses one agent that does two things:
 - Extract the transcript from a YouTube video
 - If the user asks for a summary, generate a short summary
 - If the user asks a question, answer it using the transcript as context
-- Use Google's **gemini-2.0-flash** model through `langchain-google-genai`
+- Use Google's **gemini-3.5-flash** model through `langchain-google-genai`
 
 ---
 
@@ -93,7 +93,7 @@ User enters a question → Gemini answers using the transcript
 
 ## How to Run It
 
-You need Python 3.9+ and a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+You need Python 3.11+ and a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
 Clone the repo and set up a virtual environment:
 
@@ -107,13 +107,6 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> [!WARNING]
-> The transcript code uses `YouTubeTranscriptApi.get_transcript()`, which was removed in `youtube-transcript-api` 1.2. If you get an `AttributeError`, install an older version:
->
-> ```bash
-> pip install "youtube-transcript-api<1.2"
-> ```
-
 Create a `.env` file in the project root with your key:
 
 ```bash
@@ -126,7 +119,7 @@ Start it:
 python main.py
 ```
 
-Paste a YouTube URL or video ID, then type a question, `summary` for a summary, or `exit` to quit. The video needs to have captions, or there is no transcript to fetch.
+Paste a YouTube URL or video ID, then type a question, `summary` for a summary, or `exit` to quit. The video needs to have captions. If it has none, the app tells you and stops.
 
 ---
 

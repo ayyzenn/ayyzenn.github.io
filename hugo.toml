@@ -26,7 +26,7 @@ locale = 'en-us'
 [params.profileMode]
     enabled = true
     title = "Saad Ahmad"
-    subtitle = "ml · ai agents · infra"
+    subtitle = "arch · i3 · notes"
     imageUrl = "img3.jpeg"
     imageTitle = "Saad Ahmad"
     imageWidth = 280

@@ -8,7 +8,7 @@ ShowToc: false
 
 # Saad Ahmad
 
-**AI / ML engineer in training.**
+**ML & AI engineer. AI agents, retrieval and anomaly detection, with a DevOps background.**
 
 I go by **Ayyzenn**. I'm a student at **FAST NUCES**. I work on machine learning systems that have to hold up outside the notebook — especially anomaly detection, deep learning, and the infrastructure those systems depend on.
 
@@ -82,7 +82,7 @@ Browse by focus: [DevOps](/categories/devops/), [AI-ML](/categories/ai-ml/), or 
 
 | When | What |
 | --- | --- |
-| **2026** | AI/ML-first focus — deep learning, anomaly detection, CI/CD, Ansible, Kubernetes, multi-agent systems. |
+| **2026** | Submitted a paper on real-time anomaly detection for Kubernetes and cloud telemetry (under review). Multi-agent systems with LangGraph. |
 | **2025** | Applied AI in public: local LLMs, RAG, agentic workflows, Text-to-SQL. |
 | **2023–2024** | Final Year Project: real-time anomaly detection in a Kubernetes cluster using a three-way decision approach and ML-based detectors. |
 | **2022** | Deep DevOps: Docker, Puppet, Chef, services, Gentoo from source. |

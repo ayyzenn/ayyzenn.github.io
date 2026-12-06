@@ -11,6 +11,9 @@ hideMeta: true
 
 ## AI & Machine Learning
 
+**[UASE-v2: real-time anomaly detection for Kubernetes and cloud telemetry](https://github.com/ayyzenn/uase)** · Paper, 2026 (under review)\
+A leakage-free evaluation of 14 detectors on Yahoo S5, Microsoft Cloud Monitoring and a synthetic Kubernetes dataset, plus a rank-fusion ensemble chosen on development data only. Submitted to *Expert Systems with Applications*.
+
 **Real-time anomaly detection in a Kubernetes cluster** · Final Year Project, 2023–2024\
 Detects problems in live cluster metrics. I used statistical sliding-window methods and models like ARIMA, LSTM, SVM, One-Class SVM, KNN, and XGBoost, plus a three-way decision step for cases that are not clearly normal or abnormal.
 
